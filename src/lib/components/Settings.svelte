@@ -853,7 +853,7 @@ It will also provide a reset, import, and export functionality for user settings
       <button class="primary" onclick={addPinnedSite}>Add</button>
     </div>
     <div class="pinned-list">
-      {#each combinedPinnedSites as p}
+      {#each combinedPinnedSites as p (p.id)}
         <div class="pinned-item">
           <div class="pinned-main">
             <img

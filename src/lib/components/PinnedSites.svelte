@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script module lang="ts">
   function getFavicon(siteUrl: string) {
     try {
       const u = new URL(siteUrl);
@@ -13,14 +13,30 @@
 no description yet
 -->
 <script lang="ts">
+  import { onMount } from "svelte";
   import { DEFAULT_PINNED_SITES } from "$lib/constants";
   import { settings } from "$lib/stores";
+
+  // The server can't read localStorage, so SSR always renders the defaults.
+  // Svelte doesn't patch mismatched `src` attributes during hydration, so we
+  // render the defaults until mounted and only then switch to the user's list
+  // (a normal reactive update, which does update every attribute).
+  let mounted = $state(false);
+  onMount(() => {
+    mounted = true;
+  });
+
+  let sites = $derived(
+    mounted && $settings.pinned.length !== 0
+      ? $settings.pinned
+      : DEFAULT_PINNED_SITES,
+  );
 </script>
 
 <section>
   <h3>Pinned Sites</h3>
   <div class="pinned-grid">
-    {#each $settings.pinned.length !== 0 ? $settings.pinned : DEFAULT_PINNED_SITES as site}
+    {#each sites as site (site.id)}
       <a
         class="pinned-link gradient-dark-gray"
         href={site.url}
